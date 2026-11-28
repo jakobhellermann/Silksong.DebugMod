@@ -1,12 +1,11 @@
-using BepInEx;
 using DebugMod.Helpers;
 using DebugMod.MonoBehaviours;
 using DebugMod.SaveStates;
 using DebugMod.UI;
 using DebugMod.UI.CommandPalette;
-using GlobalEnums;
 using HarmonyLib;
 using JetBrains.Annotations;
+using Modding;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -16,14 +15,16 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using USceneManager = UnityEngine.SceneManagement.SceneManager;
 
 namespace DebugMod;
 
-[BepInAutoPlugin("io.github.hk-speedrunning.debugmod")]
-[BepInDependency("org.silksong-modding.modlist", "0.2.0")]
 [HarmonyPatch]
-public partial class DebugMod : BaseUnityPlugin
+public partial class DebugMod : Mod, ITogglableMod
 {
+    public const string Id = "io.github.hk-speedrunning.debugmod";
+    public static string Version { get; } = typeof(DebugMod).Assembly.GetName().Version.ToString(3);
+
     private static GameManager _gm;
     private static InputHandler _ih;
     private static HeroController _hc;
@@ -32,7 +33,7 @@ public partial class DebugMod : BaseUnityPlugin
     private static Collider2D _refHeroCollider;
     private static LightBlurredBackground _lbb;
 
-    internal static GameManager GM => _gm != null ? _gm : (_gm = GameManager.SilentInstance);
+    internal static GameManager GM => _gm != null ? _gm : (_gm = GameManager._instance);
     internal static InputHandler IH => _ih != null ? _ih : (_ih = GM.inputHandler);
     internal static HeroController HC => _hc != null ? _hc : (_hc = HeroController.instance);
     internal static GameObject RefKnight => _refKnight != null ? _refKnight : (_refKnight = HC.gameObject);
@@ -85,20 +86,31 @@ public partial class DebugMod : BaseUnityPlugin
     public static readonly Dictionary<KeyCode, int> alphaKeyDict = new();
     public static event Action<string, Binding?> bindUpdated;
 
+    public override string GetVersion() => Version;
+
+    public override void Initialize()
+    {
+        Awake();
+        OnEnable();
+    }
+
+    public void Unload()
+    {
+        OnDisable();
+        OnDestroy();
+    }
+
     public void Awake()
     {
-        settings.InitMenu(Config);
         LoadSettings();
 
-        if (settings.LogUnityExceptions
-            // If there's an existing unity log source, then messages are logged already
-            // so no need to log them separately
-            && !BepInEx.Logging.Logger.Sources.Any(x => x is BepInEx.Logging.UnityLogSource))
+        if (settings.LogUnityExceptions)
         {
             Application.logMessageReceived += HandleUnityLog;
         }
 
         bindActions.Clear();
+        bindsByMethod.Clear();
         foreach (MethodInfo method in typeof(BindableFunctions).GetMethods(BindingFlags.Public | BindingFlags.Static))
         {
             object[] attributes = method.GetCustomAttributes(typeof(BindableMethod), false);
@@ -124,10 +136,6 @@ public partial class DebugMod : BaseUnityPlugin
             settings.binds.Add("MODUI_TOGGLECOMMANDPALETTE", new Binding(Modifier.Ctrl, KeyCode.P));
         }
 
-        // Updates the config entries
-        bindUpdated?.Invoke("MODUI_TOGGLEALLUI", settings.binds["MODUI_TOGGLEALLUI"]);
-        bindUpdated?.Invoke("MODUI_TOGGLECOMMANDPALETTE", settings.binds["MODUI_TOGGLECOMMANDPALETTE"]);
-
         alphaKeyDict.Clear();
         for (int i = 0; i < 10; i++)
         {
@@ -143,20 +151,15 @@ public partial class DebugMod : BaseUnityPlugin
 
         PlayerDeathWatcher.Init();
 
-        SceneManager.activeSceneChanged += LevelActivated;
+        USceneManager.activeSceneChanged += LevelActivated;
         ModHooks.AfterSavegameLoadHook += LoadCharacter;
         ModHooks.NewGameHook += NewCharacter;
         ModHooks.BeforeSceneLoadHook += OnLevelUnload;
         ModHooks.TakeHealthHook += PlayerDamaged;
+        ModHooks.GetPlayerIntHook += GetPlayerInt;
         ModHooks.FinishedLoadingModsHook += OnFinishedLoadingMods;
 
         KeyBindLock = false;
-
-        bool isHotReload = GameManager.SilentInstance != null;
-        if (isHotReload)
-        {
-            OnFinishedLoadingMods();
-        }
 
         Log("Initialized");
     }
@@ -187,11 +190,12 @@ public partial class DebugMod : BaseUnityPlugin
 
         Application.logMessageReceived -= HandleUnityLog;
 
-        SceneManager.activeSceneChanged -= LevelActivated;
+        USceneManager.activeSceneChanged -= LevelActivated;
         ModHooks.AfterSavegameLoadHook -= LoadCharacter;
         ModHooks.NewGameHook -= NewCharacter;
         ModHooks.BeforeSceneLoadHook -= OnLevelUnload;
         ModHooks.TakeHealthHook -= PlayerDamaged;
+        ModHooks.GetPlayerIntHook -= GetPlayerInt;
         ModHooks.FinishedLoadingModsHook -= OnFinishedLoadingMods;
 
         PlayerDeathWatcher.Unload();
@@ -280,7 +284,7 @@ public partial class DebugMod : BaseUnityPlugin
         if (stateOnDeath && WillDie() && SaveState.loadingSavestate == null && SaveStateManager.GetQuickState().IsSet())
         {
             LogConsole("Lethal damage prevented, savestate loading");
-            StartCoroutine(Routine());
+            GameManager.instance.StartCoroutine(Routine());
             return 0;
 
             IEnumerator Routine()
@@ -315,7 +319,7 @@ public partial class DebugMod : BaseUnityPlugin
         CurrentPlayerDeadCoro = __result;
     }
 
-    [HarmonyPatch(typeof(HeroController), nameof(HeroController.Die), typeof(bool), typeof(bool))]
+    [HarmonyPatch(typeof(HeroController), nameof(HeroController.Die))]
     [HarmonyPostfix]
     private static void OnDie(IEnumerator __result)
     {
@@ -347,7 +351,7 @@ public partial class DebugMod : BaseUnityPlugin
         if (_loadingChar)
         {
             string playtime = TimeSpan.FromSeconds(PlayerData.instance.playTime).ToString(@"hh\:mm\:ss");
-            LogConsole($"DebugMod {Version} on Silksong {Constants.GetConstantValue<string>("GAME_VERSION")}");
+            LogConsole($"DebugMod {Version} on Hollow Knight {Constants.GetConstantValue<string>("GAME_VERSION")}");
             LogConsole($"\tSave slot: {PlayerData.instance.profileID}");
             LogConsole($"\tProfile playtime: {playtime}");
             LogConsole($"\tCompletion: {PlayerData.instance.completionPercentage}%");
@@ -389,11 +393,9 @@ public partial class DebugMod : BaseUnityPlugin
         return (float)Math.Round(_loadTime - _unloadTime, 2);
     }
 
-    [HarmonyPatch(typeof(PlayerData), nameof(PlayerData.nailDamage), MethodType.Getter)]
-    [HarmonyPostfix]
-    private static int Get_NailDamage(int nailDamage)
+    private static int GetPlayerInt(string name, int orig)
     {
-        return nailDamage + extraNailDamage;
+        return name == nameof(PlayerData.nailDamage) ? orig + extraNailDamage : orig;
     }
 
 
@@ -401,9 +403,8 @@ public partial class DebugMod : BaseUnityPlugin
     [HarmonyPrefix]
     private static void TakeDamage(HealthManager __instance, HitInstance hitInstance)
     {
-        HitInstance scaled = __instance.ApplyDamageScaling(hitInstance);
-        lastHit = scaled;
-        lastDamage = __instance.damageOverride ? 1 : Mathf.RoundToInt(scaled.DamageDealt * scaled.Multiplier);
+        lastHit = hitInstance;
+        lastDamage = __instance.damageOverride ? 1 : Mathf.RoundToInt(hitInstance.DamageDealt * hitInstance.Multiplier);
     }
 
     [HarmonyPatch(typeof(HeroController), nameof(HeroController.TakeDamage))]
@@ -416,7 +417,7 @@ public partial class DebugMod : BaseUnityPlugin
         }
     }
 
-    [HarmonyPatch(typeof(HeroController), nameof(HeroController.TakeSilk), typeof(int), typeof(SilkSpool.SilkTakeSource))]
+    [HarmonyPatch(typeof(HeroController), nameof(HeroController.TakeMP))]
     [HarmonyPrefix]
     private static void TakeSilk(ref int amount)
     {
@@ -492,24 +493,24 @@ public partial class DebugMod : BaseUnityPlugin
         Localization.AddSheet(sheet);
     }
 
-    public static void LogDebug(string message)
+    public new static void LogDebug(string message)
     {
-        instance.Logger.LogDebug(message);
+        ((Loggable)instance).LogDebug(message);
     }
 
-    public static void Log(string message)
+    public new static void Log(string message)
     {
-        instance.Logger.LogInfo(message);
+        ((Loggable)instance).Log(message);
     }
 
-    public static void LogWarn(string message)
+    public new static void LogWarn(string message)
     {
-        instance.Logger.LogWarning(message);
+        ((Loggable)instance).LogWarn(message);
     }
 
-    public static void LogError(string message)
+    public new static void LogError(string message)
     {
-        instance.Logger.LogError(message);
+        ((Loggable)instance).LogError(message);
     }
 
     public static void LogConsole(string message)

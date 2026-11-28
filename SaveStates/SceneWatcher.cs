@@ -116,13 +116,7 @@ public static class SceneWatcher
         {
             if (activeInfo != null)
             {
-                if (activeInfo.activeSceneWhenLoaded != __instance.sceneName)
-                {
-                    __instance.lastSceneName = __instance.sceneName;
-                }
                 __instance.sceneName = activeInfo.activeSceneWhenLoaded;
-                __instance.rawSceneName = activeInfo.activeSceneWhenLoaded;
-                __instance.sceneNameHash = activeInfo.activeSceneWhenLoaded.GetHashCode();
 
                 return false;
             }

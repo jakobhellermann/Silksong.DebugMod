@@ -5,20 +5,22 @@ public static partial class BindableFunctions
     [BindableMethod(name = "UPGRADES_INCREASENEEDLEDAMAGE", category = "CATEGORY_UPGRADES")]
     public static void IncreaseNeedleDamage()
     {
-        if (PlayerData.instance.nailDamage == 0)
+        if (PlayerData.instance.GetInt(nameof(PlayerData.nailDamage)) == 0)
         {
-            PlayerData.instance.nailUpgrades = 0;
+            PlayerData.instance.nailSmithUpgrades = 0;
+            PlayerData.instance.nailDamage = 5;
             DebugMod.extraNailDamage = 0;
             DebugMod.LogConsole("Resetting needle damage to 5");
         }
-        else if (PlayerData.instance.nailUpgrades == 4 || DebugMod.extraNailDamage < 0)
+        else if (PlayerData.instance.nailSmithUpgrades == 4 || DebugMod.extraNailDamage < 0)
         {
             DebugMod.extraNailDamage += 4;
             DebugMod.LogConsole("Adding 4 extra needle damage");
         }
         else
         {
-            PlayerData.instance.nailUpgrades++;
+            PlayerData.instance.nailSmithUpgrades++;
+            PlayerData.instance.nailDamage += 4;
             DebugMod.LogConsole("Adding needle upgrade");
         }
 
@@ -28,7 +30,7 @@ public static partial class BindableFunctions
     [BindableMethod(name = "UPGRADES_DECREASENEEDLEDAMAGE", category = "CATEGORY_UPGRADES")]
     public static void DecreaseNeedleDamage()
     {
-        if (PlayerData.instance.nailUpgrades == 0 || DebugMod.extraNailDamage > 0)
+        if (PlayerData.instance.nailSmithUpgrades == 0 || DebugMod.extraNailDamage > 0)
         {
             DebugMod.extraNailDamage -= 4;
             if (DebugMod.extraNailDamage < -5)
@@ -43,7 +45,8 @@ public static partial class BindableFunctions
         }
         else
         {
-            PlayerData.instance.nailUpgrades--;
+            PlayerData.instance.nailSmithUpgrades--;
+            PlayerData.instance.nailDamage -= 4;
             DebugMod.LogConsole("Removing needle upgrade");
         }
 

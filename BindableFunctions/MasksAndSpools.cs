@@ -25,9 +25,9 @@ public static partial class BindableFunctions
     [BindableMethod(name = "MASKSANDSPOOLS_GIVESPOOL", category = "CATEGORY_MASKSANDSPOOLS")]
     public static void GiveSpool()
     {
-        if (PlayerData.instance.silkMax < 18)
+        if (PlayerData.instance.MPReserveMax < 99)
         {
-            HeroController.instance.AddToMaxSilk(1);
+            PlayerData.instance.MPReserveMax += 33;
             HudHelper.RefreshSpool();
 
             DebugMod.LogConsole("Added spool");
@@ -59,10 +59,10 @@ public static partial class BindableFunctions
     [BindableMethod(name = "MASKSANDSPOOLS_TAKESPOOL", category = "CATEGORY_MASKSANDSPOOLS")]
     public static void TakeAwaySpool()
     {
-        if (PlayerData.instance.silkMax > 9)
+        if (PlayerData.instance.MPReserveMax > 0)
         {
-            PlayerData.instance.silkMax--;
-            PlayerData.instance.silk = Math.Min(PlayerData.instance.silk, PlayerData.instance.silkMax);
+            PlayerData.instance.MPReserveMax -= 33;
+            PlayerData.instance.MPReserve = Math.Min(PlayerData.instance.MPReserve, PlayerData.instance.MPReserveMax);
             HudHelper.RefreshSpool();
 
             DebugMod.LogConsole("Removed spool");
@@ -106,14 +106,14 @@ public static partial class BindableFunctions
     [BindableMethod(name = "MASKSANDSPOOLS_GIVESPOOLFRAGMENT", category = "CATEGORY_MASKSANDSPOOLS")]
     public static void GiveSpoolFragment()
     {
-        if (PlayerData.instance.silkSpoolParts < 1)
+        if (PlayerData.instance.vesselFragments < 2)
         {
-            PlayerData.instance.silkSpoolParts++;
+            PlayerData.instance.vesselFragments++;
             DebugMod.LogConsole("Added spool fragment");
         }
         else
         {
-            PlayerData.instance.silkSpoolParts = 0;
+            PlayerData.instance.vesselFragments = 0;
             GiveSpool();
         }
     }
@@ -121,14 +121,14 @@ public static partial class BindableFunctions
     [BindableMethod(name = "MASKSANDSPOOLS_TAKESPOOLFRAGMENT", category = "CATEGORY_MASKSANDSPOOLS")]
     public static void TakeSpoolFragment()
     {
-        if (PlayerData.instance.silkSpoolParts > 0)
+        if (PlayerData.instance.vesselFragments > 0)
         {
-            PlayerData.instance.silkSpoolParts--;
+            PlayerData.instance.vesselFragments--;
             DebugMod.LogConsole("Removed spool fragment");
         }
         else
         {
-            PlayerData.instance.silkSpoolParts = 1;
+            PlayerData.instance.vesselFragments = 2;
             TakeAwaySpool();
         }
     }
@@ -183,7 +183,7 @@ public static partial class BindableFunctions
     [BindableMethod(name = "MASKSANDSPOOLS_ADDSILK", category = "CATEGORY_MASKSANDSPOOLS")]
     public static void AddSilk()
     {
-        HeroController.instance.AddSilk(1, true);
+        HeroController.instance.AddMPCharge(33);
 
         DebugMod.LogConsole("Added silk");
     }
@@ -191,7 +191,7 @@ public static partial class BindableFunctions
     [BindableMethod(name = "MASKSANDSPOOLS_TAKESILK", category = "CATEGORY_MASKSANDSPOOLS")]
     public static void TakeSilk()
     {
-        HeroController.instance.TakeSilk(1);
+        HeroController.instance.TakeMP(33);
 
         DebugMod.LogConsole("Attempting to take silk");
     }
