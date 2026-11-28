@@ -1,7 +1,10 @@
-﻿using Newtonsoft.Json;
+﻿using Modding;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Reflection;
 
 namespace DebugMod.Helpers;
 
@@ -25,11 +28,10 @@ internal static class Localization
 
     private static void LoadFallbackSheet()
     {
-        // Assemblies hot reloaded by the Modding API have no location
         string location = typeof(DebugMod).Assembly.Location;
         if (string.IsNullOrEmpty(location))
         {
-            return;
+            location = HotReloadedAssemblyLocation();
         }
 
         try
@@ -48,6 +50,23 @@ internal static class Localization
             DebugMod.LogError($"Could not load fallback sheet: {e}");
             fallbackSheet = [];
         }
+    }
+
+    // HACK: assemblies hot reloaded by the Modding API are loaded from memory, so their path is only known to the ModLoader
+    private static string HotReloadedAssemblyLocation()
+    {
+        FieldInfo field = typeof(ModLoader).GetField("ModInstancesByAssembly", BindingFlags.NonPublic | BindingFlags.Static)
+            ?? throw new MissingFieldException(nameof(ModLoader), "ModInstancesByAssembly");
+        var modsByAssembly = (Dictionary<string, List<ModLoader.ModInstance>>)field.GetValue(null);
+        foreach ((string path, List<ModLoader.ModInstance> mods) in modsByAssembly)
+        {
+            if (mods.Any(mod => mod.Mod == DebugMod.instance))
+            {
+                return path;
+            }
+        }
+
+        throw new InvalidOperationException("Could not find the assembly location of DebugMod");
     }
 
     internal static string Get(string key)
