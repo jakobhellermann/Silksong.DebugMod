@@ -261,8 +261,9 @@ public class MainPanel : CanvasPanel
 
         AppendSectionHeader("CATEGORY_UPGRADES");
         AppendTileRow(2);
-        AppendIncrementTile("UPGRADES_NEEDLEDAMAGE", () => PlayerData.instance.GetInt(nameof(PlayerData.nailDamage)), SetNailDamage, "Inv_Needle",
+        CanvasPanel nailTile = AppendIncrementTile("UPGRADES_NEEDLEDAMAGE", () => PlayerData.instance.GetInt(nameof(PlayerData.nailDamage)), SetNailDamage, "Nail_0",
             customAdd: BindableFunctions.IncreaseNeedleDamage, customRemove: BindableFunctions.DecreaseNeedleDamage);
+        nailTile.OnUpdate += () => nailTile.Get<CanvasImage>("Icon").SetImage(UICommon.images[$"Nail_{PlayerData.instance.nailSmithUpgrades}"]);
         static void SetNailDamage(int value)
         {
             int nailUpgrades = Math.Clamp((value - 5) / 4, 0, 4);
