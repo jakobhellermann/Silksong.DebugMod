@@ -28,7 +28,6 @@ public class GUIController : MonoBehaviour
     private static KeyCode pendingModifierKey;
     private Size resolution;
     internal LanguageCode language;
-    private bool benchwarpShifted;
     
     internal static event Action<string> RebindTargetChanged;
     internal static string RebindTarget
@@ -125,7 +124,6 @@ public class GUIController : MonoBehaviour
             CommandPaletteController.Unload();
             resolution = new Size(Screen.width, Screen.height);
             language = GetLanguage();
-            benchwarpShifted = false;
 
             if (canvas)
             {
@@ -205,30 +203,6 @@ public class GUIController : MonoBehaviour
             BuildMenus();
         }
 
-        // Move out of the way of benchwarp if it's installed
-        if (InteropHelper.IsModInstalled(InteropHelper.BenchwarpModId))
-        {
-            // Could also check if the benchwarp GUI object is active, but there is no easy and fast way to find the object
-            bool benchwarpActive = GameManager.instance.IsGamePaused() && !GameManager.instance.IsNonGameplayScene();
-
-            if (benchwarpActive != benchwarpShifted)
-            {
-                benchwarpShifted = benchwarpActive;
-                int shiftDistance = UICommon.ScaleHeight(50);
-
-                if (benchwarpShifted)
-                {
-                    MainPanel.Instance.LayoutTabsSide(shiftDistance);
-                    SaveStatesPanel.Instance.LocalPosition += new Vector2(0f, shiftDistance);
-                }
-                else
-                {
-                    MainPanel.Instance.LayoutTabsNormal();
-                    SaveStatesPanel.Instance.LocalPosition -= new Vector2(0f, shiftDistance);
-                }
-            }
-        }
-
         if (ForceHideUI())
         {
             canvas.SetActive(false);
@@ -284,26 +258,6 @@ public class GUIController : MonoBehaviour
         {
             PlayerData.instance.silk = PlayerData.instance.silkMax;
             HeroController.instance.AddSilk(1, false);
-        }
-
-        if (DebugMod.infiniteTools && ToolItemManager.Instance && ToolItemManager.Instance.toolItems)
-        {
-            foreach (ToolItem tool in ToolItemManager.Instance.toolItems)
-            {
-                if (tool)
-                {
-                    ToolItemsData.Data data = tool.SavedData;
-                    int oldAmount = data.AmountLeft;
-                    data.AmountLeft = ToolItemManager.GetToolStorageAmount(tool);
-                    tool.SavedData = data;
-
-                    AttackToolBinding? binding = ToolItemManager.GetAttackToolBinding(tool);
-                    if (binding.HasValue && oldAmount != data.AmountLeft)
-                    {
-                        ToolItemManager.ReportBoundAttackToolUpdated(binding.Value);
-                    }
-                }
-            }
         }
 
         if (DebugMod.playerInvincible && PlayerData.instance != null)
