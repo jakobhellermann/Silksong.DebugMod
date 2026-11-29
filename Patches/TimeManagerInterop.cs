@@ -13,12 +13,17 @@ public static partial class BasePatches
     [HarmonyPrefix]
     private static bool SetTimeScale(float newTimeScale)
     {
+#if HK1221_OR_OLDER
+        tTimeController.TimeScale = newTimeScale < 0.01f ? 0f : newTimeScale;
+#else
         TimeController.GenericTimeScale = newTimeScale < 0.01f ? 0f : newTimeScale;
+#endif
 
         return false;
     }
 #endif
 
+#if !HK1221_OR_OLDER
     [HarmonyPatch(typeof(TimeController), nameof(TimeController.SetTimeScaleFactor))]
     [HarmonyPrefix]
     private static bool SetTimeScaleFactor(ref float field, float val)
@@ -33,5 +38,6 @@ public static partial class BasePatches
 
         return false;
     }
+#endif
 }
 #endif

@@ -57,6 +57,8 @@ public static partial class BasePatches
         return sceneName;
     }
 
+    // TODO(port/1.2.2.1) last hit tracking
+#if !HK1221_OR_OLDER
     [HarmonyPatch(typeof(HealthManager), nameof(HealthManager.TakeDamage))]
     [HarmonyPrefix]
     private static void TakeDamage(HealthManager __instance, HitInstance hitInstance)
@@ -64,4 +66,5 @@ public static partial class BasePatches
         DebugMod.lastHit = hitInstance;
         DebugMod.lastDamage = __instance.damageOverride ? 1 : Mathf.RoundToInt(hitInstance.DamageDealt * hitInstance.Multiplier);
     }
+#endif
 }

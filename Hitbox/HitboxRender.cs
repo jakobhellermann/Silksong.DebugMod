@@ -86,7 +86,8 @@ public class HitboxRender : MonoBehaviour
     private HitboxType CategorizeHitbox(Collider2D collider2D)
     {
         GameObject go = collider2D.gameObject;
-        if (collider2D.GetComponent<DamageHero>() || go.LocateMyFSM("damages_hero") || go.GetTemplatedFsm("hornet_multi_wounder"))
+        if (collider2D.GetComponent<DamageHero>() || go.LocateMyFSM("damages_hero") ||
+            go.GetTemplatedFsm("hornet_multi_wounder"))
         {
             return HitboxType.Enemy;
         }
@@ -100,7 +101,13 @@ public class HitboxRender : MonoBehaviour
         {
             return HitboxType.Knight;
         }
-        else if (go.GetComponent<DamageEnemies>() || go.LocateMyFSM("damages_enemy") || go.name == "Damager" && go.LocateMyFSM("Damage"))
+#if !HK1221_OR_OLDER
+        else if (go.GetComponent<DamageEnemies>())
+        {
+            return HitboxType.Attack;
+        }
+#endif
+        else if (go.LocateMyFSM("damages_enemy") || go.name == "Damager" && go.LocateMyFSM("Damage"))
         {
             return HitboxType.Attack;
         }
@@ -125,8 +132,10 @@ public class HitboxRender : MonoBehaviour
         }
         else if (HitboxViewer.State == 2)
         {
+#if !HK1221_OR_OLDER
             if (go.GetComponent<AlertRange>()) { return HitboxType.AlertRegion; }
-            else return HitboxType.Other;
+#endif
+            return HitboxType.Other;
         }
 
         return null;
