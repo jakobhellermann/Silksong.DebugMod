@@ -1,4 +1,5 @@
 using DebugMod.Helpers;
+using DebugMod.Keybinds;
 using DebugMod.SaveStates;
 using System;
 using System.Collections;
@@ -19,7 +20,7 @@ public static class CommandPaletteCommands
             registry.RegisterSubmenu(
                 () => Localization.Get(category.Key),
                 () => category.Where(action => !action.IsHeld)
-                    .Select(action => new CommandPaletteItem.ActionItem(action.LocalizeName, action.Invoke))
+                    .Select<BindAction, CommandPaletteItem>(action => new CommandPaletteItem.ActionItem(action.LocalizeName, action.Invoke))
             );
         }
 

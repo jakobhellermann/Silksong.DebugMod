@@ -142,6 +142,14 @@ public static class TimeScale
             hook.Dispose();
     }
 
+#if HK1432_OR_OLDER
+    // TODO(port/1.4.3.2): check that ScaleFreeze works with these
+    private static readonly MethodInfo[] FreezeCoroutines = (
+        from type in typeof(GameManager).GetNestedTypes(BindingFlags.NonPublic)
+        where type.Name.StartsWith("<FreezeMoment>") || type.Name.StartsWith("<SetTimeScale>")
+        select type.GetMethod("MoveNext", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
+    ).ToArray();
+#else
     private static readonly MethodInfo[] FreezeCoroutines = (
         from method in typeof(GameManager).GetMethods()
         where method.Name.StartsWith("FreezeMoment") || method.Name.StartsWith("SetTimeScale")
@@ -152,6 +160,7 @@ public static class TimeScale
         into type
         select type.GetMethod("MoveNext", BindingFlags.NonPublic | BindingFlags.Instance)
     ).ToArray();
+#endif
 
 
     private static void ScaleFreeze(ILContext il)

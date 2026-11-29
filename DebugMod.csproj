@@ -11,7 +11,7 @@
     <Import Project="TargetFrameworks.props" />
 
   <PropertyGroup>
-    <TargetFrameworks>hk1512620;hk1578</TargetFrameworks>
+    <TargetFrameworks>hk1512620;hk1578;hk1432</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
     <AnalysisMode>recommended</AnalysisMode>
@@ -42,7 +42,7 @@
   </PropertyGroup>
 
 
-  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework' And '$(TargetFrameworkVersion)' != 'v3.5'">
     <Reference Include="System.IO.Compression" />
   </ItemGroup>
 
