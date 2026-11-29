@@ -567,7 +567,11 @@ public class MainPanel : CanvasPanel
     {
         path = Path.GetFullPath(path); // Make slashes consistent
         
+#if NET35
+        if (Application.platform == RuntimePlatform.LinuxPlayer)
+#else
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+#endif
         {
             ProcessStartInfo info = new("xdg-open");
 #if HK1578_OR_OLDER
@@ -582,7 +586,11 @@ public class MainPanel : CanvasPanel
         }
 
         // Detect running under proton based on path, use parent system's file browser if so
+#if NET35
+        if (Application.platform == RuntimePlatform.WindowsPlayer && Application.persistentDataPath.StartsWith("C:/users/steamuser/"))
+#else
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && Application.persistentDataPath.StartsWith("C:/users/steamuser/"))
+#endif
         {
             ProcessStartInfo info = new("winebrowser") { Arguments = $"\"{path}\"", UseShellExecute = false };
             Process.Start(info);

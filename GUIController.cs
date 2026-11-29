@@ -9,7 +9,6 @@ using DebugMod.UI.Canvas;
 using DebugMod.UI.CommandPalette;
 using DebugMod.UI.Dialogs;
 using System;
-using System.Drawing;
 using TeamCherry.Localization;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -22,7 +21,7 @@ public class GUIController : MonoBehaviour
     public Vector3 hazardLocation;
     public string respawnSceneWatch;
     internal static readonly HitboxViewer hitboxes = new();
-    private Size resolution;
+    private (int width, int height) resolution;
     internal LanguageCode language;
 
     private float? lastRescale;
@@ -93,7 +92,7 @@ public class GUIController : MonoBehaviour
         try
         {
             CommandPaletteController.Unload();
-            resolution = new Size(Screen.width, Screen.height);
+            resolution = (Screen.width, Screen.height);
             language = GetLanguage();
 
             if (canvas)
@@ -118,7 +117,17 @@ public class GUIController : MonoBehaviour
             rt.pivot = Vector2.zero;
             rt.sizeDelta = new Vector2(Screen.width, Screen.height);
 
+#if HK1221_OR_OLDER
+            // DontDestroyOnLoad doesn't survive the additive scene unloads of 1.2.2.1
+            canvas.transform.SetParent(transform, false);
+#else
+#if HK1221_OR_OLDER
+            // DontDestroyOnLoad doesn't survive the additive scene unloads of 1.2.2.1
+            canvas.transform.SetParent(transform, false);
+#else
             DontDestroyOnLoad(canvas);
+#endif
+#endif
 
             CommandPaletteController.Build();
 
@@ -161,9 +170,9 @@ public class GUIController : MonoBehaviour
 
         Profiler.NewFrame();
 
-        if (!resolution.IsEmpty && (resolution.Width != Screen.width || resolution.Height != Screen.height))
+        if (resolution != default && resolution != (Screen.width, Screen.height))
         {
-            resolution = new Size(Screen.width, Screen.height);
+            resolution = (Screen.width, Screen.height);
             lastRescale = Time.realtimeSinceStartup;
         }
 

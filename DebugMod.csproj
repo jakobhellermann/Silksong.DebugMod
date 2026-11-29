@@ -11,7 +11,7 @@
     <Import Project="TargetFrameworks.props" />
 
   <PropertyGroup>
-    <TargetFrameworks>hk1512620;hk1578;hk1432;hk1315</TargetFrameworks>
+    <TargetFrameworks>hk1512620;hk1578;hk1432;hk1315;hk1221</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
     <AnalysisMode>recommended</AnalysisMode>
@@ -65,6 +65,12 @@
     <Reference Include="0Harmony" HintPath="$(NuGetPackageRoot)harmonyx/$(HarmonyVersion)/lib/$(HarmonyLibFramework)/0Harmony.dll" />
   </ItemGroup>
 
+  <!-- 1.2.2.1 comes with no MonoMod or Newtonsoft.Json, see ILRepack.targets -->
+  <ItemGroup Condition="'$(RepackDependencies)' == 'true'">
+    <PackageReference Include="LitJson" Version="0.19.0" />
+    <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.46" PrivateAssets="all" />
+  </ItemGroup>
+
   <ItemGroup>
     <Folder Remove="thunderstore/temp;thunderstore/dist" />
     <Folder Include="thunderstore\dist\" />
@@ -85,7 +91,7 @@
   <!-- ReferencePath only exists in the build targets -->
   <Target Name="AddDependenciesToBinaries" AfterTargets="PostBuildEvent">
     <ItemGroup>
-      <Binaries Include="@(ReferencePath)" Condition="'%(Filename)' == '0Harmony'" LocalDir="/" PackDir="/plugins" />
+      <Binaries Include="@(ReferencePath)" Condition="'$(RepackDependencies)' != 'true' And '%(Filename)' == '0Harmony'" LocalDir="/" PackDir="/plugins" />
     </ItemGroup>
   </Target>
 
@@ -128,8 +134,10 @@
 	<Target Name="CopyMod" AfterTargets="PostBuildEvent" Outputs="%(AdditionalPluginFolderPath.Identity)">
 		<PropertyGroup>
 			<Destination>%(AdditionalPluginFolderPath.Identity)</Destination>
+			<ModInstallDir>$(Destination)/hk_speedrunning-$(AssemblyTitle)</ModInstallDir>
+			<ModInstallDir Condition="'$(ModsLayout)' == 'flat'">$(Destination)</ModInstallDir>
 		</PropertyGroup>
 		<Message Importance="high" Text="Copying plugin files to $(Destination)"/>
-		<Copy SourceFiles="@(Binaries)" DestinationFolder="$(Destination)/hk_speedrunning-$(AssemblyTitle)/%(Binaries.LocalDir)" Condition="'$(Destination)' != '' And Exists('$(Destination)')" />
+		<Copy SourceFiles="@(Binaries)" DestinationFolder="$(ModInstallDir)/%(Binaries.LocalDir)" Condition="'$(Destination)' != '' And Exists('$(Destination)')" />
 	</Target>
 </Project>

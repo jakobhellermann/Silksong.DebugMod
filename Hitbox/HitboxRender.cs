@@ -100,7 +100,11 @@ public class HitboxRender : MonoBehaviour
         {
             return HitboxType.Knight;
         }
+#if HK1221_OR_OLDER
+        else if (go.LocateMyFSM("damages_enemy") || go.name == "Damager" && go.LocateMyFSM("Damage"))
+#else
         else if (go.GetComponent<DamageEnemies>() || go.LocateMyFSM("damages_enemy") || go.name == "Damager" && go.LocateMyFSM("Damage"))
+#endif
         {
             return HitboxType.Attack;
         }
@@ -125,8 +129,10 @@ public class HitboxRender : MonoBehaviour
         }
         else if (HitboxViewer.State == 2)
         {
+#if !HK1221_OR_OLDER
             if (go.GetComponent<AlertRange>()) { return HitboxType.AlertRegion; }
-            else return HitboxType.Other;
+#endif
+            return HitboxType.Other;
         }
 
         return null;

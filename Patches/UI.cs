@@ -59,6 +59,9 @@ public static partial class BasePatches
         }
     }
 
+#if HK1221_OR_OLDER
+    // TODO(port/1.2.2.1): DamageHero has no OnEnable to update hitboxes from
+#else
     [HarmonyPatch(typeof(DamageHero), nameof(DamageHero.OnEnable))]
     [HarmonyPrefix]
     private static void DamageHeroEnabled(DamageHero __instance)
@@ -66,6 +69,7 @@ public static partial class BasePatches
         if (!HitboxRender.Instance) return;
         HitboxRender.Instance.UpdateHitbox(__instance.gameObject);
     }
+#endif
 
     // tk2d adds colliders at runtime once a sprite frame has collision data
 
@@ -91,6 +95,7 @@ public static partial class BasePatches
 
     #endregion
 
+#if !HK1221_OR_OLDER
     [HarmonyPatch(typeof(HealthManager), nameof(HealthManager.Start))]
     [HarmonyPostfix]
     private static void HealthManager_Start(HealthManager __instance)
@@ -100,4 +105,5 @@ public static partial class BasePatches
             __instance.gameObject.AddComponent<EnemyHandle>();
         }
     }
+#endif
 }
