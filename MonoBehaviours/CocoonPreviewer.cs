@@ -40,7 +40,7 @@ public class CocoonPreviewer : MonoBehaviour
         {
             if (!cocoon)
             {
-                tk2dSprite prefabSprite = FindAnyObjectByType<CustomSceneManager>().hollowShadeObject.GetComponent<tk2dSprite>();
+                tk2dSprite prefabSprite = Object.FindAnyObjectByType<CustomSceneManager>().hollowShadeObject.GetComponent<tk2dSprite>();
                 cocoon = new GameObject("Shade Preview");
                 cocoon.transform.position = new Vector3(position.x, position.y, 0.006f);
                 tk2dSprite sprite = tk2dSprite.AddComponent(cocoon, prefabSprite.Collection, prefabSprite.spriteId);

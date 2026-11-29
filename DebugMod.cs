@@ -158,6 +158,9 @@ public partial class DebugMod : Mod, ITogglableMod
         ModHooks.TakeHealthHook += PlayerDamaged;
         ModHooks.GetPlayerIntHook += GetPlayerInt;
         ModHooks.FinishedLoadingModsHook += OnFinishedLoadingMods;
+#if HK1578
+        ModHooks.CursorHook += GUIController.OnCursor;
+#endif
 
         KeyBindLock = false;
 
@@ -197,6 +200,9 @@ public partial class DebugMod : Mod, ITogglableMod
         ModHooks.TakeHealthHook -= PlayerDamaged;
         ModHooks.GetPlayerIntHook -= GetPlayerInt;
         ModHooks.FinishedLoadingModsHook -= OnFinishedLoadingMods;
+#if HK1578
+        ModHooks.CursorHook -= GUIController.OnCursor;
+#endif
 
         PlayerDeathWatcher.Unload();
         SceneWatcher.Unload();
@@ -244,7 +250,7 @@ public partial class DebugMod : Mod, ITogglableMod
             return;
         }
 
-        settings.binds = new Dictionary<string, Binding>(settings.binds.OrderBy(pair => pair.Key));
+        settings.binds = settings.binds.OrderBy(pair => pair.Key).ToDictionary(pair => pair.Key, pair => pair.Value);
 
         try
         {

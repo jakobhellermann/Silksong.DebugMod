@@ -466,6 +466,13 @@ public class GUIController : MonoBehaviour
         DebugMod.UpdateBind(bindName, binding);
     }
 
+#if HK1578
+    internal static void OnCursor()
+    {
+        Cursor.visible = DebugMod.settings.ShowCursorWhileUnpaused || GameManager.instance.isPaused;
+        if (DebugMod.settings.ShowCursorWhileUnpaused) UIManager.instance.inputModule.allowMouseInput = true;
+    }
+#else
     [HarmonyPatch(typeof(InputHandler), nameof(InputHandler.SetCursorVisible))]
     [HarmonyPrefix]
     private static void SetCursorVisible(ref bool value)
@@ -476,4 +483,5 @@ public class GUIController : MonoBehaviour
             value = true;
         }
     }
+#endif
 }

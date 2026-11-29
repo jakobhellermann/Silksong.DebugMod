@@ -9,7 +9,7 @@
     <Import Project="TargetFrameworks.props" />
 
   <PropertyGroup>
-    <TargetFrameworks>hk1512620</TargetFrameworks>
+    <TargetFrameworks>hk1512620;hk1578</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
     <AnalysisMode>recommended</AnalysisMode>
@@ -37,6 +37,11 @@
   </PropertyGroup>
 
 
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Remove="Images\**\*.png" />
   </ItemGroup>
@@ -47,7 +52,8 @@
 
   <ItemGroup>
     <!-- must match the MonoMod version of the Modding API -->
-    <PackageReference Include="HarmonyX" Version="2.16.1" />
+    <PackageReference Include="HarmonyX" Version="2.16.1" Condition="'$(TargetFramework)' != 'hk1578'" />
+    <PackageReference Include="HarmonyX" Version="2.5.0" Condition="'$(TargetFramework)' == 'hk1578'" />
     <PackageReference Include="Microsoft.Unity.Analyzers" Version="1.27.0" PrivateAssets="all" />
   </ItemGroup>
 

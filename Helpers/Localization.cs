@@ -58,11 +58,11 @@ internal static class Localization
         FieldInfo field = typeof(ModLoader).GetField("ModInstancesByAssembly", BindingFlags.NonPublic | BindingFlags.Static)
             ?? throw new MissingFieldException(nameof(ModLoader), "ModInstancesByAssembly");
         var modsByAssembly = (Dictionary<string, List<ModLoader.ModInstance>>)field.GetValue(null);
-        foreach ((string path, List<ModLoader.ModInstance> mods) in modsByAssembly)
+        foreach (KeyValuePair<string, List<ModLoader.ModInstance>> pair in modsByAssembly)
         {
-            if (mods.Any(mod => mod.Mod == DebugMod.instance))
+            if (pair.Value.Any(mod => mod.Mod == DebugMod.instance))
             {
-                return path;
+                return pair.Key;
             }
         }
 
