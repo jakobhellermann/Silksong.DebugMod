@@ -72,9 +72,11 @@ public class InfoPanel : CanvasPanel
         y += sectionBreak;
 
         AppendInfo("INFOPANEL_NEEDLEBASE", () => $"{PlayerData.instance.GetInt(nameof(PlayerData.nailDamage))} (n{PlayerData.instance.nailSmithUpgrades})");
+#if !HK1221_OR_OLDER
         AppendInfo("INFOPANEL_LASTDAMAGEAMOUNT", () => DebugMod.lastHit != null ?
             $"{DebugMod.lastDamage} ({DebugMod.lastHit?.DamageDealt} x {DebugMod.lastHit?.Multiplier})" : Localization.Get("INFOPANEL_NONE"));
         AppendInfo("INFOPANEL_LASTDAMAGETYPE", () => DebugMod.lastHit?.AttackType.ToString() ?? Localization.Get("INFOPANEL_NONE"));
+#endif
 
         y += sectionBreak;
 

@@ -9,7 +9,7 @@
     <Import Project="TargetFrameworks.props" />
 
   <PropertyGroup>
-    <TargetFrameworks>hk1512620;hk1578;hk1432;hk1315</TargetFrameworks>
+    <TargetFrameworks>hk1512620;hk1578;hk1432;hk1315;hk1221</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
     <AnalysisMode>recommended</AnalysisMode>
@@ -52,9 +52,17 @@
 
   <ItemGroup>
     <!-- must match the MonoMod version of the Modding API -->
-    <PackageReference Include="HarmonyX" Version="2.16.1" Condition="'$(TargetFramework)' != 'hk1578' And '$(TargetFramework)' != 'hk1432' And '$(TargetFramework)' != 'hk1315'" />
+    <PackageReference Include="HarmonyX" Version="2.16.1" Condition="'$(TargetFramework)' != 'hk1578' And '$(TargetFramework)' != 'hk1432' And '$(TargetFramework)' != 'hk1315' And '$(TargetFramework)' != 'hk1221'" />
     <PackageReference Include="HarmonyX" Version="2.5.0" Condition="'$(TargetFramework)' == 'hk1578' Or '$(TargetFramework)' == 'hk1432' Or '$(TargetFramework)' == 'hk1315'" />
+    <!-- 1.2.2.1 ships no MonoMod, so HarmonyX and its dependencies are repacked -->
+    <PackageReference Include="HarmonyX" Version="2.9.0" Condition="'$(TargetFramework)' == 'hk1221'" />
     <PackageReference Include="Microsoft.Unity.Analyzers" Version="1.27.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- 1.2.2.1 comes with no MonoMod or Newtonsoft.Json, see ILRepack.targets -->
+  <ItemGroup Condition="'$(RepackDependencies)' == 'true'">
+    <PackageReference Include="LitJson" Version="0.19.0" />
+    <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.46" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
@@ -73,12 +81,14 @@
       <Binaries Include="$(TargetPath)" LocalDir="/" PackDir="/plugins" />
       <Binaries Include="$(TargetDir)/$(TargetName).pdb" LocalDir="/" PackDir="/plugins" />
       <Binaries Include="$(ProjectDir)/languages/*.json" LocalDir="languages" PackDir="plugins/languages" />
-      <Binaries Include="@(ReferencePath)" Condition="'%(Filename)' == '0Harmony'" LocalDir="/" PackDir="/plugins" />
+      <Binaries Include="@(ReferencePath)" Condition="'$(RepackDependencies)' != 'true' And '%(Filename)' == '0Harmony'" LocalDir="/" PackDir="/plugins" />
     </ItemGroup>
     <PropertyGroup>
       <ThunderstoreDir>$(ProjectDir)/thunderstore</ThunderstoreDir>
+      <ModInstallDir>$(SilksongPluginsFolder)/hk_speedrunning-$(AssemblyTitle)</ModInstallDir>
+      <ModInstallDir Condition="'$(ModsLayout)' == 'flat'">$(SilksongPluginsFolder)</ModInstallDir>
     </PropertyGroup>
-    <Copy SourceFiles="@(Binaries)" DestinationFolder="$(SilksongPluginsFolder)/hk_speedrunning-$(AssemblyTitle)/%(Binaries.LocalDir)" Condition="'$(SilksongPluginsFolder)' != '' And Exists('$(SilksongPluginsFolder)')" />
+    <Copy SourceFiles="@(Binaries)" DestinationFolder="$(ModInstallDir)/%(Binaries.LocalDir)" Condition="'$(SilksongPluginsFolder)' != '' And Exists('$(SilksongPluginsFolder)')" />
     <RemoveDir Directories="$(ThunderstoreDir)/temp;$(ThunderstoreDir)/dist" />
     <MakeDir Directories="$(ThunderstoreDir)/temp" />
     <Copy SourceFiles="@(Binaries)" DestinationFolder="$(ThunderstoreDir)/temp/%(Binaries.PackDir)" />

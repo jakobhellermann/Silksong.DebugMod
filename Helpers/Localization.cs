@@ -1,5 +1,4 @@
 ﻿using Modding;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -29,15 +28,17 @@ internal static class Localization
     private static void LoadFallbackSheet()
     {
         string location = typeof(DebugMod).Assembly.Location;
+#if !HK1221_OR_OLDER
         if (string.IsNullOrEmpty(location))
         {
             location = HotReloadedAssemblyLocation();
         }
+#endif
 
         try
         {
             string path = Path.Combine(Path.GetDirectoryName(location), "languages", "en.json");
-            Dictionary<string, object> dictionary = JsonConvert.DeserializeObject<Dictionary<string, object>>(File.ReadAllText(path));
+            Dictionary<string, object> dictionary = JsonUtil.FromJson<Dictionary<string, object>>(File.ReadAllText(path));
 
             fallbackSheet = [];
             foreach (KeyValuePair<string, object> pair in dictionary)
@@ -52,6 +53,7 @@ internal static class Localization
         }
     }
 
+#if !HK1221_OR_OLDER
     // HACK: assemblies hot reloaded by the Modding API are loaded from memory, so their path is only known to the ModLoader
     private static string HotReloadedAssemblyLocation()
     {
@@ -68,6 +70,7 @@ internal static class Localization
 
         throw new InvalidOperationException("Could not find the assembly location of DebugMod");
     }
+#endif
 
     internal static string Get(string key)
     {

@@ -231,19 +231,44 @@ namespace System.Linq {
         }
     }
 }
+#endif
 
-namespace System.Runtime.InteropServices {
-    // https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.osplatform
-    internal readonly struct OSPlatform(UnityEngine.RuntimePlatform player) {
-        public static OSPlatform Linux => new(UnityEngine.RuntimePlatform.LinuxPlayer);
-        internal UnityEngine.RuntimePlatform Player => player;
+// From 1.3.1.5 on the Modding API bakes these into Assembly-CSharp. Public like the BCL types, so tuples stay
+// usable in non-private signatures.
+#if HK1221
+namespace System {
+    // https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple-2
+    public struct ValueTuple<T1, T2>(T1 item1, T2 item2) {
+        public T1 Item1 = item1;
+        public T2 Item2 = item2;
     }
 
-    // https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.runtimeinformation
-    internal static class RuntimeInformation {
-        public static bool IsOSPlatform(OSPlatform osPlatform) => UnityEngine.Application.platform == osPlatform.Player;
+    // https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple-3
+    public struct ValueTuple<T1, T2, T3>(T1 item1, T2 item2, T3 item3) {
+        public T1 Item1 = item1;
+        public T2 Item2 = item2;
+        public T3 Item3 = item3;
+    }
+
+    // https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple-4
+    public struct ValueTuple<T1, T2, T3, T4>(T1 item1, T2 item2, T3 item3, T4 item4) {
+        public T1 Item1 = item1;
+        public T2 Item2 = item2;
+        public T3 Item3 = item3;
+        public T4 Item4 = item4;
     }
 }
+
+namespace System.Runtime.CompilerServices {
+    // https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.tupleelementnamesattribute
+    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Parameter | AttributeTargets.Property |
+                    AttributeTargets.ReturnValue | AttributeTargets.Class | AttributeTargets.Struct |
+                    AttributeTargets.Event)]
+    public sealed class TupleElementNamesAttribute(string[] transformNames) : Attribute {
+        public string[] TransformNames { get; } = transformNames;
+    }
+}
+
 #endif
 
 // TryGetComponent arrived in Unity 2019.2; 1.5.78 (2020.2) and newer ship it.
@@ -297,6 +322,14 @@ namespace UnityEngine.SceneManagement {
         extension(SceneManager) {
             // https://docs.unity3d.com/ScriptReference/SceneManagement.SceneManager-loadedSceneCount.html
             public static int loadedSceneCount => SceneManager.sceneCount;
+#if HK1221_OR_OLDER
+
+            // https://docs.unity3d.com/ScriptReference/SceneManagement.SceneManager.UnloadSceneAsync.html
+            public static AsyncOperation? UnloadSceneAsync(Scene scene) {
+                SceneManager.UnloadScene(scene);
+                return null;
+            }
+#endif
         }
     }
 }
@@ -349,6 +382,56 @@ internal static class GameManagerPolyfill {
 internal static class ConstantsPolyfill {
     extension(Constants) {
         public static T GetConstantValue<T>(string constantName) => (T)typeof(Constants).GetField(constantName).GetValue(null);
+    }
+}
+#endif
+
+#if HK1221_OR_OLDER
+namespace UnityEngine {
+    // https://docs.unity3d.com/ScriptReference/RigidbodyType2D.html
+    public enum RigidbodyType2D {
+        Dynamic,
+        Kinematic,
+    }
+
+    internal static class Rigidbody2DPolyfill {
+        extension(Rigidbody2D rigidbody) {
+            // https://docs.unity3d.com/ScriptReference/Rigidbody2D-bodyType.html
+            public RigidbodyType2D bodyType {
+                get => rigidbody.isKinematic ? RigidbodyType2D.Kinematic : RigidbodyType2D.Dynamic;
+                set => rigidbody.isKinematic = value == RigidbodyType2D.Kinematic;
+            }
+        }
+    }
+}
+
+internal static class GameManagerPolyfill1221 {
+    extension(GameManager) {
+        public static GameManager UnsafeInstance => GameManager._instance;
+    }
+
+    // HeroController.FinishedEnteringScene ends the scene transition
+    extension(GameManager gm) {
+        public bool isLoading => HeroController.instance.transitionState != GlobalEnums.HeroTransitionState.WAITING_TO_TRANSITION;
+        public bool IsInSceneTransition => HeroController.instance.transitionState != GlobalEnums.HeroTransitionState.WAITING_TO_TRANSITION;
+
+        public void BeginSceneTransition(SceneLoadInfo info) => gm.ChangeToScene(info.SceneName, info.EntryGateName, 0f);
+    }
+}
+
+internal static class InputHandlerPolyfill {
+    extension(InputHandler) {
+        public static InputHandler Instance => GameManager.instance.inputHandler;
+    }
+}
+
+internal static class FSMUtilityPolyfill {
+    extension(FSMUtility) {
+        public static void SendEventToGameObject(UnityEngine.GameObject go, string eventName, bool isRecursive) {
+            foreach (PlayMakerFSM fsm in isRecursive ? go.GetComponentsInChildren<PlayMakerFSM>() : go.GetComponents<PlayMakerFSM>()) {
+                fsm.SendEvent(eventName);
+            }
+        }
     }
 }
 #endif

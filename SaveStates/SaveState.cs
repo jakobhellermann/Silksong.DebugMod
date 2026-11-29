@@ -20,8 +20,10 @@ namespace DebugMod.SaveStates;
 [HarmonyPatch]
 public class SaveState
 {
+#if !HK1221_OR_OLDER
     // Some mods (ItemChanger) check type to detect vanilla scene loads.
     private class DebugModSaveStateSceneLoadInfo : GameManager.SceneLoadInfo { }
+#endif
 
     //used to stop double loads
     public static SaveState loadingSavestate { get; private set; }
@@ -298,9 +300,11 @@ public class SaveState
 
         // Close inventory and dialogue
         EventRegister.SendEvent("INVENTORY CANCEL");
+#if !HK1221_OR_OLDER
         // If another scene load operation is in progress, loading the scene will hang
         yield return ScenePreloader.FinishPendingOperations();
         ScenePreloader.Cleanup();
+#endif
 
         GameManager.instance.entryGateName = "dreamGate";
         GameManager.instance.startedOnThisScene = true;
@@ -326,6 +330,9 @@ public class SaveState
 
         sceneData[0].LoadHook();
 
+#if HK1221_OR_OLDER
+        GameManager.instance.ChangeToScene(data.saveScene, "dreamGate", 0f);
+#else
         GameManager.instance.BeginSceneTransition
         (
             new DebugModSaveStateSceneLoadInfo
@@ -340,6 +347,7 @@ public class SaveState
                 AlwaysUnloadUnusedAssets = loadSafely
             }
         );
+#endif
 
         yield return new WaitUntil(() => USceneManager.GetActiveScene().name == data.saveScene);
 
@@ -399,7 +407,9 @@ public class SaveState
         {
             GameManager.instance.cameraCtrl.PositionToHero(false);
             GameManager.instance.cameraCtrl.isGameplayScene = true;
+#if !HK1221_OR_OLDER
             GameManager.instance.UpdateUIStateFromGameState();
+#endif
         }
         catch (NullReferenceException) { } // This can fail for mysterious reasons if loading out of a cutscene, but it isn't crucial
 
@@ -450,7 +460,9 @@ public class SaveState
                 HeroController.instance.UnPause();
             }
 
+#if !HK1221_OR_OLDER
             MenuButtonList.ClearAllLastSelected();
+#endif
             TimeManager.TimeScale = 1f;
         }
 
@@ -506,6 +518,8 @@ public class SaveState
     #endregion
 
     #region patches
+#if !HK1221_OR_OLDER
+    // dreamGate entries place the hero via EnterSceneNoGate up to 1.2.2.1
     // Bring back dream gate transitions >:(
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.FindEntryPoint))]
     [HarmonyPrefix]
@@ -519,6 +533,7 @@ public class SaveState
 
         return true;
     }
+#endif
 
     // Prevent objects in the previous scene overwriting scene data when unloading
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.SaveLevelState))]
