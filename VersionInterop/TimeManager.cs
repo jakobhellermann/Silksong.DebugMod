@@ -8,6 +8,12 @@ internal static class TimeManager
 {
     private static readonly List<TimeControlInstance> instances = [];
 
+#if HK1221_OR_OLDER
+    public static float TimeScale
+    {
+        set => GameManager.instance.SetTimeScale(value);
+    }
+#else
     public static float TimeScale
     {
         get => TimeController.GenericTimeScale;
@@ -17,6 +23,7 @@ internal static class TimeManager
             UpdateTimeScale();
         }
     }
+#endif
 
     public sealed class TimeControlInstance
     {

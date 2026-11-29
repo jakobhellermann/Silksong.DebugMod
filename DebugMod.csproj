@@ -6,7 +6,7 @@
     <Import Project="TargetFrameworks.props" />
 
   <PropertyGroup>
-    <TargetFrameworks>hk1512620;hk1578;hk1432;hk1315</TargetFrameworks>
+    <TargetFrameworks>hk1512620;hk1578;hk1432;hk1315;hk1221</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
     <AnalysisMode>recommended</AnalysisMode>
@@ -61,6 +61,12 @@
     <Reference Include="0Harmony" HintPath="$(NuGetPackageRoot)harmonyx/$(HarmonyVersion)/lib/$(HarmonyLibFramework)/0Harmony.dll" />
   </ItemGroup>
 
+  <!-- 1.2.2.1 has no MonoMod or Newtonsoft.Json, see ILRepack.targets -->
+  <ItemGroup Condition="'$(RepackDependencies)' == 'true'">
+    <PackageReference Include="LitJson" Version="0.19.0" />
+    <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.46" PrivateAssets="all" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Include=".editorconfig" />
     <Content Include=".config\dotnet-tools.json" />
@@ -77,7 +83,7 @@
   <!-- ReferencePath only exists in the build targets -->
   <Target Name="AddDependenciesToBinaries" AfterTargets="PostBuildEvent">
     <ItemGroup>
-      <Binaries Include="@(ReferencePath)" Condition="'%(Filename)' == '0Harmony'" LocalDir="/" />
+      <Binaries Include="@(ReferencePath)" Condition="'$(RepackDependencies)' != 'true' And '%(Filename)' == '0Harmony'" LocalDir="/" />
     </ItemGroup>
   </Target>
 
@@ -104,8 +110,10 @@
 	<Target Name="CopyMod" AfterTargets="Package" Outputs="%(AdditionalModsDir.Identity)">
 		<PropertyGroup>
 			<Destination>%(AdditionalModsDir.Identity)</Destination>
+			<ModInstallDir>$(Destination)/DebugMod</ModInstallDir>
+			<ModInstallDir Condition="'$(ModsLayout)' == 'flat'">$(Destination)</ModInstallDir>
 		</PropertyGroup>
-		<Message Importance="high" Text="Copying mod files to $(Destination)"/>
-		<Copy SourceFiles="@(Binaries)" DestinationFolder="$(Destination)/DebugMod/%(Binaries.LocalDir)" SkipUnchangedFiles="true" Condition="'$(Destination)' != '' And Exists('$(Destination)')" />
+		<Message Importance="high" Text="Copying mod files to $(ModInstallDir)"/>
+		<Copy SourceFiles="@(Binaries)" DestinationFolder="$(ModInstallDir)/%(Binaries.LocalDir)" SkipUnchangedFiles="true" Condition="'$(Destination)' != '' And Exists('$(Destination)')" />
 	</Target>
 </Project>

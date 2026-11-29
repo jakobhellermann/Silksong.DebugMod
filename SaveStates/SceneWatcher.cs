@@ -93,6 +93,12 @@ public static class SceneWatcher
             this.sceneObject = scene;
         }
 
+#if HK1221_OR_OLDER
+        public void LoadHook()
+        {
+            activeInfo = this;
+        }
+#else
         public void LoadHook()
         {
             activeInfo = this;
@@ -104,5 +110,6 @@ public static class SceneWatcher
             GameManager.instance.OnFinishedSceneTransition -= FinishedSceneTransitionHook;
             activeInfo = null;
         }
+#endif
     }
 }

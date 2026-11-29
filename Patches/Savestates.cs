@@ -92,6 +92,15 @@ public static partial class BasePatches
         SceneWatcher.OnSceneStart(__instance.gameObject.scene);
     }
 
+#if HK1221_OR_OLDER
+    [HarmonyPatch(typeof(HeroController), nameof(HeroController.FinishedEnteringScene))]
+    [HarmonyPostfix]
+    private static void FinishedEnteringScene()
+    {
+        SceneWatcher.LoadedSceneInfo.activeInfo = null;
+    }
+
+#endif
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.UpdateSceneName))]
     [HarmonyPrefix]
     public static bool UpdateSceneNameOverride(GameManager __instance)
@@ -110,6 +119,8 @@ public static partial class BasePatches
 
     #endregion
 
+    // 1.2.2.1 has no FindEntryPoint and already places dreamGate entries via EnterSceneNoGate
+#if !HK1221_OR_OLDER
     // Bring back dream gate transitions >:(
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.FindEntryPoint))]
     [HarmonyPrefix]
@@ -123,6 +134,7 @@ public static partial class BasePatches
 
         return true;
     }
+#endif
 
     // Prevent objects in the previous scene overwriting scene data when unloading
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.SaveLevelState))]

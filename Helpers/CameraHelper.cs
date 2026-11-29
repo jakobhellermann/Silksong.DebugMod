@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace DebugMod.Helpers;
@@ -52,10 +51,9 @@ public static class CameraHelper
     {
         Collider2D heroCollider = HeroController.instance.col2d;
 
-        List<Collider2D> overlaps = [];
-        Physics2D.OverlapCollider(heroCollider, new ContactFilter2D().NoFilter(), overlaps);
-
-        foreach (Collider2D overlap in overlaps)
+        Bounds bounds = heroCollider.bounds;
+        // ReSharper disable once Unity.PreferNonAllocApi
+        foreach (Collider2D overlap in Physics2D.OverlapBoxAll(bounds.center, bounds.size, 0f))
         {
             if (overlap.TryGetComponent(out CameraLockArea lockArea))
             {

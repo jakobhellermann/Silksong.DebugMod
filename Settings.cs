@@ -5,8 +5,10 @@ using DebugMod.UI;
 using Modding;
 using System;
 using System.Collections.Generic;
+#if !HK1221_OR_OLDER
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+#endif
 
 namespace DebugMod;
 
@@ -242,7 +244,9 @@ public class Settings
         }
     }
 
+#if !HK1221_OR_OLDER
     [JsonConverter(typeof(StringEnumConverter))]
+#endif
     public LanguageSetting Language
     {
         get => language;

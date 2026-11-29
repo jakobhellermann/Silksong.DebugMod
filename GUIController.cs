@@ -19,7 +19,7 @@ public class GUIController : MonoBehaviour
     public Vector3 hazardLocation;
     public string respawnSceneWatch;
     internal static readonly HitboxViewer hitboxes = new();
-    private Vector2Int resolution;
+    private (int w, int h) resolution;
     internal LanguageSetting language;
 
     private float? lastRescale;
@@ -90,7 +90,7 @@ public class GUIController : MonoBehaviour
         try
         {
             CommandPaletteController.Unload();
-            resolution = new Vector2Int(Screen.width, Screen.height);
+            resolution = (Screen.width, Screen.height);
             language = Localization.CurrentLanguage;
 
             if (canvas)
@@ -115,7 +115,12 @@ public class GUIController : MonoBehaviour
             rt.pivot = Vector2.zero;
             rt.sizeDelta = new Vector2(Screen.width, Screen.height);
 
+#if HK1221_OR_OLDER
+            // DontDestroyOnLoad doesn't survive the additive scene unloads of 1.2.2.1
+            canvas.transform.SetParent(transform, false);
+#else
             DontDestroyOnLoad(canvas);
+#endif
 
             CommandPaletteController.Build();
 
@@ -146,9 +151,9 @@ public class GUIController : MonoBehaviour
 
         Profiler.NewFrame();
 
-        if (resolution != Vector2Int.zero && (resolution.x != Screen.width || resolution.y != Screen.height))
+        if (resolution != default && (resolution.w != Screen.width || resolution.h != Screen.height))
         {
-            resolution = new Vector2Int(Screen.width, Screen.height);
+            resolution = (Screen.width, Screen.height);
             lastRescale = Time.realtimeSinceStartup;
         }
 

@@ -116,7 +116,7 @@ public static class CommandPaletteCommands
         if (UIManager.instance.uiState.ToString() == "PAUSED")
             yield return GameManager.instance.PauseGameToggle();
         
-        GameManager.SceneLoadInfo info = new()
+        SceneLoadInfo info = new()
         {
             SceneName = scene,
             EntryGateName = gate,

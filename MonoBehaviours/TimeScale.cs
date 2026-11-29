@@ -142,7 +142,14 @@ public static class TimeScale
             hook.Dispose();
     }
 
-#if HK1432_OR_OLDER
+#if HK1221_OR_OLDER
+    // FreezeMoment doesn't read unscaled time on 1.2.2.1
+    private static readonly MethodInfo[] FreezeCoroutines = (
+        from type in typeof(GameManager).GetNestedTypes(BindingFlags.NonPublic)
+        where type.Name.StartsWith("<SetTimeScale>")
+        select type.GetMethod("MoveNext", BindingFlags.Public | BindingFlags.Instance)
+    ).ToArray();
+#elif HK1432_OR_OLDER
     private static readonly MethodInfo[] FreezeCoroutines = (
         from type in typeof(GameManager).GetNestedTypes(BindingFlags.NonPublic)
         where type.Name.StartsWith("<FreezeMoment>") || type.Name.StartsWith("<SetTimeScale>")
