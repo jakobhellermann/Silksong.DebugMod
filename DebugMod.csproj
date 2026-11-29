@@ -11,7 +11,7 @@
     <Import Project="TargetFrameworks.props" />
 
   <PropertyGroup>
-    <TargetFrameworks>hk1512620;hk1578;hk1432</TargetFrameworks>
+    <TargetFrameworks>hk1512620;hk1578;hk1432;hk1315</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
     <AnalysisMode>recommended</AnalysisMode>
