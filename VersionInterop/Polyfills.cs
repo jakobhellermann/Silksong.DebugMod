@@ -333,3 +333,22 @@ namespace UnityEngine.UI {
     }
 }
 #endif
+
+#if HK1315_OR_OLDER
+internal static class GameManagerPolyfill {
+    extension(GameManager gm) {
+        public bool TimeSlowed => gm.timeSlowed;
+
+        public int timeSlowedCount {
+            get => gm.timeSlowed ? 1 : 0;
+            set => gm.timeSlowed = value > 0;
+        }
+    }
+}
+
+internal static class ConstantsPolyfill {
+    extension(Constants) {
+        public static T GetConstantValue<T>(string constantName) => (T)typeof(Constants).GetField(constantName).GetValue(null);
+    }
+}
+#endif
