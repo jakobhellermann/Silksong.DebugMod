@@ -158,7 +158,7 @@ public partial class DebugMod : Mod, ITogglableMod
         ModHooks.TakeHealthHook += PlayerDamaged;
         ModHooks.GetPlayerIntHook += GetPlayerInt;
         ModHooks.FinishedLoadingModsHook += OnFinishedLoadingMods;
-#if HK1578
+#if HK1578_OR_OLDER
         ModHooks.CursorHook += GUIController.OnCursor;
 #endif
 
@@ -200,7 +200,7 @@ public partial class DebugMod : Mod, ITogglableMod
         ModHooks.TakeHealthHook -= PlayerDamaged;
         ModHooks.GetPlayerIntHook -= GetPlayerInt;
         ModHooks.FinishedLoadingModsHook -= OnFinishedLoadingMods;
-#if HK1578
+#if HK1578_OR_OLDER
         ModHooks.CursorHook -= GUIController.OnCursor;
 #endif
 

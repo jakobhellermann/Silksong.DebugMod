@@ -138,7 +138,7 @@ public static class UICommon
             }
         }
 
-#if HK1578
+#if HK1578_OR_OLDER
         arial = Resources.GetBuiltinResource<Font>("Arial.ttf");
 #endif
 

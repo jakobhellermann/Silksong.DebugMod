@@ -279,7 +279,7 @@ public class SaveState
         DebugMod.CurrentInvulnCoro = null;
         DebugMod.CurrentDieCoro = null;
         DebugMod.CurrentPlayerDeadCoro = null;
-#if !HK1578
+#if !HK1578_OR_OLDER
         HeroController.instance.hazardInvulnRoutine = null;
 #endif
 
@@ -445,7 +445,7 @@ public class SaveState
             GameManager.instance.FadeSceneIn();
             GameManager.instance.isPaused = false;
             GameCameras.instance.ResumeCameraShake();
-            if (HeroController.SilentInstance != null)
+            if (HeroController._instance != null)
             {
                 HeroController.instance.UnPause();
             }
@@ -476,7 +476,7 @@ public class SaveState
         //bench storage
         GameManager.instance.SetPlayerDataBool(nameof(PlayerData.atBench), false);
 
-        if (HeroController.SilentInstance != null)
+        if (HeroController._instance != null)
         {
             if (HeroController.instance.cState.onConveyor || HeroController.instance.cState.onConveyorV || HeroController.instance.cState.inConveyorZone)
             {
