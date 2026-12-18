@@ -1,4 +1,9 @@
 <Project>
+  <!-- the default build target if not overridden in HKPath.props -->
+  <PropertyGroup Condition="'$(TargetFramework)' == '' And '$(CI)' != 'true'"><TargetFramework>hk1512620</TargetFramework></PropertyGroup>
+  <!-- Optional local game paths to copy the mod to on build. The file should be gitignored, an example can be found at HKPath.props.example. -->
+  <Import Condition="Exists('$(MSBuildThisFileDirectory)HKPath.props')" Project="$(MSBuildThisFileDirectory)HKPath.props" />
+
   <PropertyGroup>
     <!-- These properties will control the generated plugin info and Thunderstore manifest. -->
     <!-- 

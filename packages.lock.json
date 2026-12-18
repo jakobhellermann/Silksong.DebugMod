@@ -3,6 +3,12 @@
   "hk1432": {
     "framework": ".NETFramework,Version=v3.5",
     "dependencies": {
+      "BepInEx.AssemblyPublicizer.MSBuild": {
+        "type": "Direct",
+        "requested": "[0.4.3, )",
+        "resolved": "0.4.3",
+        "contentHash": "Z8Qs3JTTHZG1q0DCqY+HFJ8xp92tkEXWyQ7roeWgUvn20tjv0ZNfAdyy13XrRS1jeEoN/weJc81747TbvvwaDg=="
+      },
       "HarmonyX": {
         "type": "Direct",
         "requested": "[2.5.0, )",
@@ -65,6 +71,12 @@
   "hk1315": {
     "framework": ".NETFramework,Version=v3.5",
     "dependencies": {
+      "BepInEx.AssemblyPublicizer.MSBuild": {
+        "type": "Direct",
+        "requested": "[0.4.3, )",
+        "resolved": "0.4.3",
+        "contentHash": "Z8Qs3JTTHZG1q0DCqY+HFJ8xp92tkEXWyQ7roeWgUvn20tjv0ZNfAdyy13XrRS1jeEoN/weJc81747TbvvwaDg=="
+      },
       "HarmonyX": {
         "type": "Direct",
         "requested": "[2.5.0, )",
@@ -127,6 +139,12 @@
   "hk1221": {
     "framework": ".NETFramework,Version=v3.5",
     "dependencies": {
+      "BepInEx.AssemblyPublicizer.MSBuild": {
+        "type": "Direct",
+        "requested": "[0.4.3, )",
+        "resolved": "0.4.3",
+        "contentHash": "Z8Qs3JTTHZG1q0DCqY+HFJ8xp92tkEXWyQ7roeWgUvn20tjv0ZNfAdyy13XrRS1jeEoN/weJc81747TbvvwaDg=="
+      },
       "HarmonyX": {
         "type": "Direct",
         "requested": "[2.9.0, )",
@@ -201,6 +219,12 @@
   "hk1578": {
     "framework": ".NETFramework,Version=v4.7.2",
     "dependencies": {
+      "BepInEx.AssemblyPublicizer.MSBuild": {
+        "type": "Direct",
+        "requested": "[0.4.3, )",
+        "resolved": "0.4.3",
+        "contentHash": "Z8Qs3JTTHZG1q0DCqY+HFJ8xp92tkEXWyQ7roeWgUvn20tjv0ZNfAdyy13XrRS1jeEoN/weJc81747TbvvwaDg=="
+      },
       "HarmonyX": {
         "type": "Direct",
         "requested": "[2.5.0, )",
@@ -263,6 +287,12 @@
   "hk1512620": {
     "framework": ".NETStandard,Version=v2.1",
     "dependencies": {
+      "BepInEx.AssemblyPublicizer.MSBuild": {
+        "type": "Direct",
+        "requested": "[0.4.3, )",
+        "resolved": "0.4.3",
+        "contentHash": "Z8Qs3JTTHZG1q0DCqY+HFJ8xp92tkEXWyQ7roeWgUvn20tjv0ZNfAdyy13XrRS1jeEoN/weJc81747TbvvwaDg=="
+      },
       "HarmonyX": {
         "type": "Direct",
         "requested": "[2.16.1, )",

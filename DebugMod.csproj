@@ -1,8 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <!-- Imports HKPath.props; see HKPath.props.example. -->
-    <Import Condition="Exists('HKPath.props')" Project="HKPath.props" />
-    <PropertyGroup Condition="'$(TargetFramework)' == '' And '$(CI)' != 'true'"><TargetFramework>hk1512620</TargetFramework></PropertyGroup>
     <Import Project="TargetFrameworks.props" />
 
   <PropertyGroup>
@@ -48,6 +45,25 @@
     <EmbeddedResource Include="Images\**\*.png" />
     <EmbeddedResource Include="Resources\*.jsonc" />
     <EmbeddedResource Include="languages\*.json" />
+  </ItemGroup>
+
+  <!-- When `UseLocalGameAssemblies` is set, publicize and reference the game's assemblies instead of using gamelibs -->
+  <PropertyGroup Condition="'$(ModsDir)' != ''">
+    <ModsBaseDir>$([System.IO.Path]::GetDirectoryName('$(ModsDir)'))</ModsBaseDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(UseLocalGameAssemblies)' == 'true'">
+    <ExcludeAssetsIfLocalReference>compile</ExcludeAssetsIfLocalReference>
+  </PropertyGroup>
+  <Target Name="ValidateLocalGameAssemblies" BeforeTargets="BeforeBuild" Condition="'$(UseLocalGameAssemblies)' == 'true'">
+    <Error Condition="'$(ModsDir)' == ''" Text="UseLocalGameAssemblies needs ModsDir to find the game's Managed folder" />
+    <Error Condition="'$(ModsDir)' != '' And !Exists('$(ModsBaseDir)')" Text="Game folder '$(ModsBaseDir)' does not exist" />
+  </Target>
+  <ItemGroup>
+    <!-- Unconditional so the lock file is the same with and without UseLocalGameAssemblies -->
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalGameAssemblies)' == 'true'">
+    <Reference Include="@(GameLibsAssembly->'$(ModsBaseDir)/%(Identity).dll')" Private="false" />
   </ItemGroup>
 
   <ItemGroup>
